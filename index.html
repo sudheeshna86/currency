@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .converter-box {
+      background: #fff;
+      border: 2px solid #e0cfa7;
+      border-radius: 10px;
+      padding: 30px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 5px;
+      text-align: left;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #fff;
+    }
+
+    .swap-btn {
+      font-size: 20px;
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 50%;
+      background: #eee;
+      border: none;
+    }
+
+    .result {
+      margin: 15px 0;
+      font-weight: bold;
+      font-size: 16px;
+      color: #000;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(to right, #d63384, #9c27b0);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="converter-box">
+    <h2>Currency Converter</h2>
+
+    <label>Enter Amount</label>
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <div class="row">
+      <div>
+        <label>From</label>
+        <select id="fromCurrency">
+          <option value="USD">🇺🇸 USD</option>
+          <option value="INR">🇮🇳 INR</option>
+          <option value="EUR">🇪🇺 EUR</option>
+          <option value="GBP">🇬🇧 GBP</option>
+        </select>
+      </div>
+
+      <button class="swap-btn" onclick="swapCurrencies()">⇄</button>
+
+      <div>
+        <label>To</label>
+        <select id="toCurrency">
+          <option value="INR">🇮🇳 INR</option>
+          <option value="USD">🇺🇸 USD</option>
+          <option value="EUR">🇪🇺 EUR</option>
+          <option value="GBP">🇬🇧 GBP</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <button onclick="convertCurrency()">Get Exchange Rate</button>
+  </div>
+
+  <script>
+    async function convertCurrency() {
+      let amount = document.getElementById("amount").value;
+      let from = document.getElementById("fromCurrency").value;
+      let to = document.getElementById("toCurrency").value;
+      let resultBox = document.getElementById("result");
+
+      if (amount === "" || amount <= 0) {
+        resultBox.innerHTML = "Please enter a valid amount!";
+        return;
+      }
+
+      try {
+        let res = await fetch(`https://api.exchangerate.host/convert?from=${from}&to=${to}&amount=${amount}`);
+        let data = await res.json();
+        let rate = data.result;
+
+        resultBox.innerHTML = `${amount}${from} = ${rate}${to}`;
+      } catch (error) {
+        resultBox.innerHTML = "Error fetching data.";
+      }
+    }
+
+    function swapCurrencies() {
+      let from = document.getElementById("fromCurrency");
+      let to = document.getElementById("toCurrency");
+      let temp = from.value;
+      from.value = to.value;
+      to.value = temp;
+    }
+  </script>
+</body>
+</html>
